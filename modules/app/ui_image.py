@@ -1,0 +1,62 @@
+import streamlit as st
+from PIL import Image
+from app.components import render_results_grid
+
+VIS_MODELS = {
+    "CLIP ViT-B/32": "clip",
+    "ResNet-50": "resnet50",
+}
+
+
+def render_image_search(engine):
+    st.caption(
+        "Importez une photographie de produit ou testez avec une pièce du catalogue "
+        "pour découvrir les 10 articles les plus proches visuellement."
+    )
+
+    col_left, col_right = st.columns([1.2, 1], gap="large")
+
+    with col_left:
+        uploaded = st.file_uploader(
+            "Image requête (JPG, PNG, WEBP)",
+            type=["jpg", "jpeg", "png", "webp"],
+            key="img_uploader",
+        )
+        model_label = st.selectbox("Descripteur visuel", list(VIS_MODELS.keys()), key="img_model")
+
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button("Choisir un exemple aléatoire", use_container_width=True, key="img_sample_btn"):
+                sample = engine.df_vis.sample(1).iloc[0]
+                st.session_state["img_sample_path"] = sample["disk_path"]
+                st.session_state["img_sample_name"] = str(sample.get("title_clean", sample["product_code"]))
+        with c2:
+            launch = st.button("Rechercher", type="primary", use_container_width=True, key="img_run_btn")
+
+    query_img = None
+    caption = ""
+    if uploaded is not None:
+        query_img = Image.open(uploaded)
+        caption = uploaded.name
+    elif "img_sample_path" in st.session_state:
+        query_img = Image.open(st.session_state["img_sample_path"])
+        caption = st.session_state.get("img_sample_name", "Exemple du catalogue")
+
+    with col_right:
+        if query_img is not None:
+            st.image(query_img, caption=caption, width=260)
+        else:
+            st.info("Aucune image sélectionnée.")
+
+    if launch:
+        if query_img is None:
+            st.warning("Veuillez charger une image ou sélectionner un exemple.")
+            return
+
+        with st.spinner("Calcul des similarités visuelles..."):
+            results = engine.recommend_by_image(
+                query_img, top_k=10, method=VIS_MODELS[model_label]
+            )
+        st.divider()
+        st.subheader(f"Top 10 recommandations visuelles — {model_label}")
+        render_results_grid(results)
