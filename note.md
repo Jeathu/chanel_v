@@ -1,4 +1,4 @@
-python main.py
+
 streamlit run app.py
 
 
@@ -14,3 +14,4 @@ https://docs.astral.sh/uv/
 uv pip install -r requirements.txt
 
 
+.venv\Scripts\activate
