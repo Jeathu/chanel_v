@@ -21,7 +21,8 @@ def apply_styles():
             padding-bottom: 3rem !important;
         }
 
-        html, body, [class*="st-"] {
+        /* Police globale sans écraser les classes st-* des icônes */
+        html, body {
             font-family: 'Inter', sans-serif;
         }
 

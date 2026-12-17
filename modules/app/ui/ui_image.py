@@ -1,17 +1,13 @@
 import streamlit as st
 from PIL import Image
 from app.components import render_results_grid
-
-VIS_MODELS = {
-    "CLIP ViT-B/32": "clip",
-    "ResNet-50": "resnet50",
-}
+from app.config import DEFAULT_TOP_K, VISUAL_METHODS_UI
 
 
 def render_image_search(engine):
     st.caption(
         "Importez une photographie de produit ou testez avec une pièce du catalogue "
-        "pour découvrir les 10 articles les plus proches visuellement."
+        f"pour découvrir les {DEFAULT_TOP_K} articles les plus proches visuellement."
     )
 
     col_left, col_right = st.columns([1.2, 1], gap="large")
@@ -22,16 +18,29 @@ def render_image_search(engine):
             type=["jpg", "jpeg", "png", "webp"],
             key="img_uploader",
         )
-        model_label = st.selectbox("Descripteur visuel", list(VIS_MODELS.keys()), key="img_model")
+        model_label = st.selectbox(
+            "Descripteur visuel", list(VISUAL_METHODS_UI.keys()), key="img_model"
+        )
 
         c1, c2 = st.columns(2)
         with c1:
-            if st.button("Choisir un exemple aléatoire", use_container_width=True, key="img_sample_btn"):
+            if st.button(
+                "Choisir un exemple aléatoire",
+                use_container_width=True,
+                key="img_sample_btn",
+            ):
                 sample = engine.df_vis.sample(1).iloc[0]
                 st.session_state["img_sample_path"] = sample["disk_path"]
-                st.session_state["img_sample_name"] = str(sample.get("title_clean", sample["product_code"]))
+                st.session_state["img_sample_name"] = str(
+                    sample.get("title_clean", sample["product_code"])
+                )
         with c2:
-            launch = st.button("Rechercher", type="primary", use_container_width=True, key="img_run_btn")
+            launch = st.button(
+                "Rechercher",
+                type="primary",
+                use_container_width=True,
+                key="img_run_btn",
+            )
 
     query_img = None
     caption = ""
@@ -55,8 +64,8 @@ def render_image_search(engine):
 
         with st.spinner("Calcul des similarités visuelles..."):
             results = engine.recommend_by_image(
-                query_img, top_k=10, method=VIS_MODELS[model_label]
+                query_img, top_k=DEFAULT_TOP_K, method=VISUAL_METHODS_UI[model_label]
             )
         st.divider()
-        st.subheader(f"Top 10 recommandations visuelles — {model_label}")
+        st.subheader(f"Top {DEFAULT_TOP_K} recommandations visuelles — {model_label}")
         render_results_grid(results)

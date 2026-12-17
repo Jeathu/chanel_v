@@ -2,8 +2,10 @@ import streamlit as st
 import pandas as pd
 
 
+
+
 def render_results_grid(df: pd.DataFrame, n_cols: int = 4, show_details: bool = False):
-    """Affiche les articles recommandés sous forme de grille éditoriale propre."""
+    """Affiche les articles recommandés sous forme de grille"""
     if df is None or df.empty:
         st.info("Aucun article correspondant trouvé.")
         return
