@@ -70,7 +70,6 @@ TEXT_METHODS_UI = {
 }
 
 FUSION_METHODS_UI = {
-    "Automatique (Meilleur modèle)": "auto",
     "Profonde Black-Box (MLP)": "blackbox_mlp",
     "Profonde Interprétable (GMU)": "gmu",
     "Classique (Late Fusion)": "late",
