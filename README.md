@@ -168,3 +168,6 @@ Le poids par défaut est 0.5/0.5: les modalités visuelle et textuelle sont
 comparables dans le sujet et aucune validation expérimentale ne justifie encore
 un biais. Chaque vecteur est normalisé avant le produit scalaire.
 Le curseur permet de tester 0.0 à 1.0 sans modifier les vecteurs/catalogue.
+
+version en ligne :  [https://chanelmatch.streamlit.app/](https://chanelmatch.streamlit.app/)
+
