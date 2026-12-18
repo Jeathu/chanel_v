@@ -1,5 +1,5 @@
 {
-  "best_method": "Profonde Black-Box (MLP)",
+  "best_method": "Profonde Interprétable (GMU)",
   "best_alpha": 0.75,
   "vis_key": "resnet50_finetuned",
   "txt_key": "sbert"
