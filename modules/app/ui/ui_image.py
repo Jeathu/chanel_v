@@ -1,7 +1,7 @@
 import streamlit as st
 from PIL import Image
-from app.components import render_results_grid
-from app.config import DEFAULT_TOP_K, VISUAL_METHODS_UI
+from modules.app.components import render_results_grid
+from modules.app.config import DEFAULT_TOP_K, VISUAL_METHODS_UI
 
 
 def render_image_search(engine):
