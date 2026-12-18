@@ -1,17 +1,35 @@
-from pathlib import Path
 import numpy as np
 import pandas as pd
 from PIL import Image
+from pathlib import Path
 from sklearn.metrics.pairwise import cosine_similarity
 
-from app import config as cfg
-from app.catalog import load_catalog, load_fusion_config, load_npz_embeddings
-from app.encoders import QueryEncoders
-from app.fusion import compute_deep_fusion_scores, load_fusion_models
+from modules.app import config as cfg
+from modules.app.encoders import QueryEncoders
+from modules.app.catalog import load_catalog, load_fusion_config, load_npz_embeddings
+from modules.app.fusion import compute_deep_fusion_scores, load_fusion_models
 
 
 class ChanelEngine:
-    """Façade légère qui coordonne configuration, catalogue, encodeurs et fusion."""
+    """Façade de recommandation produit : coordonne catalogue, encodeurs et fusion
+
+    Charge au démarrage le catalogue, les embeddings (visuels, textuels,
+    fusionnés) et les modèles de fusion entraînés, puis expose trois modes
+    de recommandation : par image, par texte, ou combinée.
+
+    Args:
+        data_dir: Dossier racine des données. Par défaut
+            ``cfg.DEFAULT_DATA_DIR``
+
+    Attributes:
+        df_vis: DataFrame du catalogue.
+        catalog_codes: Codes produits alignés avec les lignes des embeddings.
+        vis_embeddings: Embeddings visuels par méthode
+        text_embeddings: Embeddings textuels par méthode
+        fusion_embeddings: Embeddings du catalogue dans l'espace fusionné
+        fusion_models: Modèles de fusion chargés (``gmu``, ``blackbox_mlp``)
+        encoders: Encodeurs de requêtes (image et texte)
+    """
 
     def __init__(self, data_dir: str | Path = cfg.DEFAULT_DATA_DIR):
         self.data_dir = Path(data_dir)
@@ -43,6 +61,18 @@ class ChanelEngine:
         self.encoders = QueryEncoders(self.results_dir, self.df_vis, self.device)
 
     def _top_k_df(self, sims: np.ndarray, top_k: int, **extra_cols) -> pd.DataFrame:
+        """Extrait les top-k items les plus similaires du catalogue
+
+        Args:
+            sims: Scores de similarité pour chaque item, shape ``(N,)``
+            top_k: Nombre de résultats à retourner.
+            **extra_cols: Colonnes additionnelles (arrays ``(N,)`` indexés
+                comme le catalogue, ou scalaires broadcastés).
+
+        Returns:
+            DataFrame trié par score décroissant, avec les colonnes
+            ``similarity_score``, ``rank`` et les colonnes extra
+        """
         top_idx = np.argsort(sims)[::-1][:top_k]
         res = self.df_vis.iloc[top_idx].copy()
         res["similarity_score"] = sims[top_idx]
@@ -57,6 +87,16 @@ class ChanelEngine:
         top_k: int = cfg.DEFAULT_TOP_K,
         method: str = cfg.DEFAULT_VISUAL_METHOD,
     ) -> pd.DataFrame:
+        """Recommande des produits à partir d'une image requête
+
+        Args:
+            query_img: Image requête (PIL)
+            top_k: Nombre de résultats
+            method: Méthode d'embedding visuel
+
+        Returns:
+            DataFrame des top-k produits avec score et rang
+        """
         cat_mat = self.vis_embeddings.get(method)
         if cat_mat is None:
             raise KeyError(f"Embeddings visuels '{method}' introuvables.")
@@ -69,6 +109,16 @@ class ChanelEngine:
         top_k: int = cfg.DEFAULT_TOP_K,
         method: str = cfg.DEFAULT_TEXT_METHOD,
     ) -> pd.DataFrame:
+        """Recommande des produits à partir d'une requête textuelle
+
+        Args:
+            query_text: Texte de la requête
+            top_k: Nombre de résultats
+            method: Méthode d'embedding textuel (ex. ``"tfidf"``)
+
+        Returns:
+            DataFrame des top-k produits avec score et rang
+        """
         if method == "tfidf":
             self.text_embeddings["tfidf"] = self.encoders.ensure_tfidf()
         cat_mat = self.text_embeddings.get(method)
@@ -87,6 +137,20 @@ class ChanelEngine:
         visual_method: str = cfg.DEFAULT_VISUAL_METHOD,
         text_method: str = cfg.DEFAULT_TEXT_METHOD,
     ) -> pd.DataFrame:
+        """Recommande des produits à partir d'une image et d'un texte
+
+        Args:
+            query_img: Image requête (PIL)
+            query_text: Texte de la requête
+            alpha: Poids du visuel en fusion tardive (défaut : config)
+            top_k: Nombre de résultats
+            fusion_type: ``"auto"``, ``"gmu"``, ``"blackbox_mlp"`` ou ``"late"``
+            visual_method: Méthode d'embedding visuel (fusion tardive)
+            text_method: Méthode d'embedding textuel (fusion tardive)
+
+        Returns:
+            DataFrame des top-k produits avec score et rang
+        """
         if fusion_type == "auto":
             best = self.fusion_config.get("best_method", "")
             if "MLP" in best and "blackbox_mlp" in self.fusion_models:

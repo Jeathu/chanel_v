@@ -1,6 +1,6 @@
 import streamlit as st
-from app.components import render_results_grid
-from app.config import DEFAULT_TOP_K, TEXT_METHODS_UI
+from modules.app.components import render_results_grid
+from modules.app.config import DEFAULT_TOP_K, TEXT_METHODS_UI
 
 SUGGESTIONS = [
     "black quilted leather flap bag",

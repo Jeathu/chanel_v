@@ -2,7 +2,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from PIL import Image
-from sklearn.feature_extraction.text import TfidfVectorizer
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -15,12 +14,23 @@ from transformers import (
     CLIPProcessor,
     CLIPTokenizer,
 )
+from modules.app import config as cfg
+from sklearn.feature_extraction.text import TfidfVectorizer
 
-from app import config as cfg
+
 
 
 class QueryEncoders:
-    """Charge les modèles à la demande et encode images / textes en temps réel."""
+    """Encode des requêtes image et texte en temps réel, avec chargement paresseux
+
+    Les modèles (CLIP, ResNet50, SBERT, TF-IDF) ne sont chargés qu'au premier
+    usage. Tous les vecteurs retournés sont normalisés L2.
+
+    Args:
+        results_dir: Dossier contenant les poids fine-tunés (ResNet)
+        df_vis: DataFrame du catalogue, utilisé comme corpus TF-IDF
+        device: Device d'inférence
+    """
 
     def __init__(
         self, results_dir: Path, df_vis: pd.DataFrame, device: torch.device = cfg.DEVICE
@@ -35,7 +45,10 @@ class QueryEncoders:
         self._tfidf = None
         self._tfidf_mat = None
 
+
+
     def _get_clip(self):
+        """ Charge et met en cache CLIP """
         if self._clip is None:
             self._clip = (
                 CLIPModel.from_pretrained(cfg.CLIP_MODEL_NAME).to(self.device).eval(),
@@ -44,7 +57,10 @@ class QueryEncoders:
             )
         return self._clip
 
+
+
     def _get_resnet(self, finetuned: bool = False):
+        """ Charge et met en cache ResNet50 """
         if finetuned:
             if self._resnet_ft is None:
                 rn = models.resnet50(weights=None)
@@ -67,13 +83,18 @@ class QueryEncoders:
             )
         return self._resnet
 
+
+
     def _get_sbert(self):
+        """ Charge et met en cache SBERT """
         if self._sbert is None:
             self._sbert = (
                 AutoModel.from_pretrained(cfg.SBERT_MODEL_NAME).to(self.device).eval(),
                 AutoTokenizer.from_pretrained(cfg.SBERT_MODEL_NAME),
             )
         return self._sbert
+
+
 
     def ensure_tfidf(self) -> np.ndarray:
         if self._tfidf is None:
@@ -96,12 +117,16 @@ class QueryEncoders:
             )
         return self._tfidf_mat
 
+
+
     @staticmethod
     def _extract_tensor(out):
         for attr in ("image_embeds", "text_embeds", "pooler_output"):
             if hasattr(out, attr):
                 return getattr(out, attr)
         return out
+
+
 
     def encode_image(
         self, img: Image.Image, method: str = cfg.DEFAULT_VISUAL_METHOD
@@ -129,6 +154,8 @@ class QueryEncoders:
                 return F.normalize(feat, p=2, dim=1).cpu().numpy()
 
         raise ValueError(f"Méthode visuelle non supportée : {method}")
+
+
 
     def encode_text(
         self, text: str, method: str = cfg.DEFAULT_TEXT_METHOD
@@ -172,5 +199,4 @@ class QueryEncoders:
         if method == "tfidf":
             self.ensure_tfidf()
             return self._tfidf.transform([text]).toarray().astype(np.float32)
-
         raise ValueError(f"Méthode textuelle non supportée : {method}")

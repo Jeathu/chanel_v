@@ -2,8 +2,8 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 
-from app.components import render_results_grid
-from app.config import (
+from modules.app.components import render_results_grid
+from modules.app.config import (
     DEFAULT_TOP_K,
     FUSION_METHODS_UI,
     TEXT_METHODS_UI,
@@ -58,7 +58,7 @@ def render_combined_search(engine):
                 max_value=1.0,
                 value=default_alpha,
                 step=0.05,
-                help="Score final = α × Sim_Visuelle + (1 − α) × Sim_Textuelle",
+                help="Score final",
                 key="comb_alpha",
             )
             st.caption(
@@ -123,7 +123,7 @@ def render_combined_search(engine):
 
         st.divider()
         titre = (
-            f"Top {DEFAULT_TOP_K} recommandations — {fusion_label} (α = {alpha:.2f})"
+            f"Top {DEFAULT_TOP_K} recommandations — {fusion_label} (a = {alpha:.2f})"
             if fusion_type == "late"
             else f"Top {DEFAULT_TOP_K} recommandations — {fusion_label}"
         )
@@ -136,5 +136,4 @@ def render_combined_search(engine):
             st.caption(
                 f"Pondération dynamique GMU sur cette requête : {gw:.0%} Visuel · {1 - gw:.0%} Textuel"
             )
-
         render_results_grid(results, show_details=(fusion_type == "late"))

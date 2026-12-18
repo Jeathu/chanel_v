@@ -1,12 +1,16 @@
+from pathlib import Path
 import torch
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+
 # Dossiers et fichiers de données
-DEFAULT_DATA_DIR = "data"
+BASE_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_DATA_DIR = BASE_DIR / "data"
 IMAGES_SUBDIR = "images"
 RESULTS_SUBDIR = "results"
 FUSION_SUBDIR = "fusion"
+
 
 CATALOG_FILENAME = "dataset_clean.csv"
 VISUAL_EMB_FILENAME = "visual_embeddings.npz"
@@ -20,7 +24,7 @@ FUSION_CONFIG_FILENAME = "fusion_config.json"
 IMAGE_EXTENSIONS = (".jpg", ".png", ".jpeg", ".webp", ".JPG", ".PNG")
 
 
-# Modèles pré-entraînés & prétraitement
+# Modèles pré-entraînés et prétraitement
 CLIP_MODEL_NAME = "openai/clip-vit-base-patch32"
 SBERT_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
