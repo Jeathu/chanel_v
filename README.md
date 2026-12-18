@@ -1,4 +1,4 @@
-# Projet de recommandation multimodale CHANEL
+# Projet de recommandation multimodale CHANEL  
 
 ## Objectif
 
@@ -35,7 +35,7 @@ notebook/01_EDA.ipynb         EDA interactive existante
 
 ## Installation
 
-Depuis PowerShell :
+Depuis PowerShell : avec des version de python inferieur a 3.13
 
 ```powershell
 uv venv
@@ -168,9 +168,3 @@ Le poids par défaut est 0.5/0.5: les modalités visuelle et textuelle sont
 comparables dans le sujet et aucune validation expérimentale ne justifie encore
 un biais. Chaque vecteur est normalisé avant le produit scalaire.
 Le curseur permet de tester 0.0 à 1.0 sans modifier les vecteurs/catalogue.
-
-## Séries temporelles
-
-Le jeu de données contient un prix statique par produit, sans date ni historique.
-Il n'y a donc pas de série temporelle, de fenêtrage ou de prévision à appliquer:
-ces concepts du cours seraient inexacts pour `price_eur`.
