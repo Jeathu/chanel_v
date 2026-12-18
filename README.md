@@ -1,4 +1,3 @@
-
 # Projet de recommandation multimodale CHANEL
 
 ## Objectif

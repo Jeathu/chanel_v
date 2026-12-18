@@ -1,4 +1,4 @@
 Méthode,Dimension,Intra,Inter,Ratio,Silhouette,Precision_k10
-Profonde Black-Box (MLP),256,0.971,-0.065,970665.34,0.808,0.702
-Profonde Interprétable (GMU),256,0.962,-0.033,962335.29,0.763,0.701
+Profonde Black-Box (MLP),256,0.97,-0.082,970167.1,0.769,0.696
+Profonde Interprétable (GMU),256,0.967,-0.047,967101.75,0.767,0.694
 Late (alpha=0.75),scores,0.806,0.654,1.23,0.213,0.631
