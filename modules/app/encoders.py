@@ -42,6 +42,7 @@ class QueryEncoders:
         self._resnet = None
         self._resnet_ft = None
         self._sbert = None
+        self._word_emb = None
         self._tfidf = None
         self._tfidf_mat = None
 
@@ -93,6 +94,17 @@ class QueryEncoders:
                 AutoTokenizer.from_pretrained(cfg.SBERT_MODEL_NAME),
             )
         return self._sbert
+
+
+
+    def _get_word_emb(self):
+        """Charge et met en cache Word Embeddings (all-MiniLM-L6-v2)"""
+        if self._word_emb is None:
+            self._word_emb = (
+                AutoModel.from_pretrained(cfg.WORD_MODEL_NAME).to(self.device).eval(),
+                AutoTokenizer.from_pretrained(cfg.WORD_MODEL_NAME),
+            )
+        return self._word_emb
 
 
 
@@ -176,6 +188,28 @@ class QueryEncoders:
 
         if method == "sbert":
             model, tok = self._get_sbert()
+            enc = tok(
+                [text],
+                padding=True,
+                truncation=True,
+                max_length=cfg.TEXT_MAX_LENGTH,
+                return_tensors="pt",
+            ).to(self.device)
+            with torch.no_grad():
+                out = model(**enc)
+                mask = (
+                    enc["attention_mask"]
+                    .unsqueeze(-1)
+                    .expand(out.last_hidden_state.size())
+                    .float()
+                )
+                pooled = torch.sum(out.last_hidden_state * mask, 1) / torch.clamp(
+                    mask.sum(1), min=1e-9
+                )
+                return F.normalize(pooled, p=2, dim=1).cpu().numpy()
+
+        if method == "word_embeddings":
+            model, tok = self._get_word_emb()
             enc = tok(
                 [text],
                 padding=True,

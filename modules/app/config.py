@@ -27,6 +27,7 @@ IMAGE_EXTENSIONS = (".jpg", ".png", ".jpeg", ".webp", ".JPG", ".PNG")
 # Modèles pré-entraînés et prétraitement
 CLIP_MODEL_NAME = "openai/clip-vit-base-patch32"
 SBERT_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+WORD_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 IMAGE_SIZE = (224, 224)
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
@@ -58,19 +59,20 @@ DEFAULT_VISUAL_METHOD = "clip"
 DEFAULT_TEXT_METHOD = "clip_text"
 
 VISUAL_METHODS_UI = {
-    "CLIP ViT-B/32": "clip",
     "ResNet-50 Fine-Tuné": "resnet50_finetuned",
+    "CLIP ViT-B/32": "clip",
     "ResNet-50": "resnet50",
 }
 
 TEXT_METHODS_UI = {
-    "CLIP Texte": "clip_text",
     "SBERT Multilingue": "sbert",
+    "Word Embeddings": "word_embeddings",
+    "CLIP Texte": "clip_text",
     "TF-IDF": "tfidf",
 }
 
 FUSION_METHODS_UI = {
+    "Classique (Late Fusion)": "late",
     "Profonde Black-Box (MLP)": "blackbox_mlp",
     "Profonde Interprétable (GMU)": "gmu",
-    "Classique (Late Fusion)": "late",
 }

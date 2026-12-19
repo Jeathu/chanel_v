@@ -79,7 +79,6 @@ def render_combined_search(engine):
         else:
             vk = engine.fusion_config.get("vis_key", "resnet50_finetuned")
             tk = engine.fusion_config.get("txt_key", "sbert")
-            st.caption(f"Encodeurs utilisés par le modèle de fusion : `{vk}` + `{tk}`")
 
         launch = st.button(
             "Lancer la recherche combinée",
