@@ -1,5 +1,5 @@
 .venv/
 __pycache__/
 *.pyc
-
+note.md
 #modules/data/images/
